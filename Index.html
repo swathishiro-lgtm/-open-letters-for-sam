@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Open When Letters (with music)</title>
+  <style>
+    /* Your original styles kept intact + music/debug UI */
+    body {
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #ffe6eb, #fff0f5, #ffe6ff);
+      background-size: 400% 400%;
+      animation: bgmove 12s ease infinite;
+    }
+    @keyframes bgmove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    h1 { margin: 20px 0; color: #d6336c; text-shadow: 1px 1px 2px #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; width: 90%; max-width: 700px; }
+
+    .envelope {
+      width:150px; height:100px; background:#ffb6b9; position:relative; cursor:pointer;
+      border-radius:6px; overflow:hidden; transition:transform .3s ease; margin:auto;
+    }
+    .envelope:hover { transform: scale(1.05); }
+    .flap {
+      position:absolute; top:0; left:0; width:100%; height:50%; background:#fae3e3;
+      clip-path: polygon(0 0, 50% 100%, 100% 0); transition: transform .6s ease;
+      transform-origin: top;
+    }
+    .envelope.open .flap { transform: rotateX(180deg); }
+    .label { position:absolute; bottom:5px; width:100%; text-align:center; font-size:14px; font-weight:bold; color:#333; }
+
+    .popup {
+      position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.6);
+      display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s ease; z-index:10;
+    }
+    .popup.show { opacity:1; pointer-events:auto; }
+    .popup-content {
+      background:#fff; padding:20px 30px; border-radius:12px; text-align:center; max-width:400px;
+      animation: fadeIn .5s ease; font-size:18px; line-height:1.5; color:#444; box-shadow:0 8px 20px rgba(0,0,0,.2);
+    }
+    .close-btn { margin-top:15px; background:#ff9aa2; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; color:white; }
+
+    @keyframes fadeIn { from {opacity:0; transform:translateY(20px)} to {opacity:1; transform:translateY(0)} }
+
+    /* floating hearts */
+    .heart { position:fixed; bottom:-10px; color:#ff6b81; font-size:20px; animation:floatUp 6s linear infinite; opacity:.7; z-index:1; }
+    @keyframes floatUp { 0% { transform:translateY(0) translateX(0); opacity:.7 } 50% { opacity:1 } 100% { transform:translateY(-110vh) translateX(30px); opacity:0 } }
+
+    /* MUSIC button */
+    #music-btn {
+      position: fixed; top: 15px; right: 15px; background: rgba(255,255,255,.85);
+      border: none; border-radius: 50%; padding: 10px; font-size: 20px; cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,.18); z-index: 50;
+    }
+    
+
+    /* debug small panel */
+    #debug {
+      position: fixed; left: 12px; bottom: 12px; background: rgba(255,255,255,0.95);
+      color:#111; padding:10px; border-radius:8px; font-size:13px; box-shadow:0 6px 16px rgba(0,0,0,0.12);
+      z-index:60; max-width:320px;
+    }
+    #debug button { margin-left:6px; padding:6px 8px; font-size:12px; border-radius:6px; border:none; cursor:pointer; background:#ff9aa2; color:#fff; }
+    audio { display:none; } /* hidden by default - debug can show controls */
+  </style>
+</head>
+<body>
+  <h1>Open When Letters 💌</h1>
+
+  <!-- MUSIC button -->
+  <button id="music-btn" aria-label="toggle music">🔈</button>
+
+  <!-- audio file: put your Ramachakani_Sita.mp3 in same folder as this index.html -->
+  <audio id="bg-music" preload="auto" crossorigin="anonymous">
+    <source src="Ramachakani_Sita.mp3" type="audio/mpeg">
+    Your browser does not support audio.
+  </audio>
+<audio id="bg-music" preload="auto" controls>
+  <source src="Ramachakani_Sita.mp3" type="audio/mpeg">
+</audio>
+  <!-- grid of envelopes (kept as you had) -->
+  <div class="grid">
+    <div class="envelope" data-message=" Advance Happy Birthday hubby😘😘😘
+I wish ntg but best for u .Hope this year and every year u will have a great joy and peace ,success ,good health, wealth and happiness ❤️ 🫶🏻."><div class="flap"></div><div class="label">Now</div></div>
+    <div class="envelope" data-message="When you’re happy, I’m even happier. Your smile is my favorite view.continue that smile kanna, coz  my greatest achievement is always making sure you are happy🫶🏻😘"><div class="flap"></div><div class="label">Happy</div></div>
+    <div class="envelope" data-message="Nee chithilo thodai nenu untanamma😘😘. hey baavs u are never alone cutie. With ur grace and talent eppudo peddha family ne create cheskunnav .Even if no one is around you, my love is. Close your eyes for a second. you’ll feel me holding you close. Distance can’t break us, because my heart is always with you."><div class="flap"></div><div class="label">Feel alone</div></div>
+    <div class="envelope" data-message="Hi kutlu baby ,hope u recover soon. Evvaru dhisti ninnu thaakakudadhu . Tablets veskoni ,manchiga bujjiga bajjuko. Ofcourse I will be there but, just in case  jaagrattha lu ivi anthe . hehe. Take good care of your health baabu. Irugu dhisti 🧿,porugu dhisti🧿,  ooorlovaallandhari dhisti povaali🧿 , thu thu anu. Anu,  Anamannana ? 
+Ahh good boy😘"><div class="flap"></div><div class="label">sick</div></div>
+    <div class="envelope" data-message=" Hey baava emocchav ,nidhrapattatledhaa? Ayyo ,jola paadana?  oddhule nidhra pattadhu malli🥲
+Hmm nannu thaluchuko nee pakkana .inkennalu Cheppu nvu thecchesthav nannu i  know kadha. Inkem tensions undavu nenu chuskunta ga .neeku nenu, naaku nvu. Antha happies ey kanna just close ur eyes and sleep chinnu . Naa bujji kadhu .bajjuko raa. Bajjuko ummaahhh on ur forehead 😘😘."><div class="flap"></div><div class="label">Can’t Sleep</div></div>
+    <div class="envelope" data-message="Hey sorry cheppara anni set aipothaayi🤭🤭. Needhe thappu ayyuntaadhile. Hehe ala kaadhu kaani just kopam padakunda and edavakunda think cheyyu , if naadhe thappu unte explain cheyyu kurchobetti. inka picchidhaanila vinaledhu ante kottesei cheptha ,tharvatha theerigga bujjagiddhuvu kaani. Byee , hope this advice works 🤪"><div class="flap"></div><div class="label">After we fought</div></div>
+    <div class="envelope" data-message="Naa comedy face ey gurthecchuko. Ledha nenu edhaina chepthunappudu ardham kaakapothe ,telugu ani antaav ga appudu screen pai unna ninnu kodatha ga adhi gurthecchuko. Aaha already navvocchintaadhe , If still raaledhante  just remember me saying - mee smile lo edho grace undhandi 😁😁😘😘🫶🏻. Navvavayya baabu ,nee sommempothundhi."><div class="flap"></div><div class="label">Need Laugh</div></div>
+    <div class="envelope" data-message="Oyeeee entanta , endhuku ra annoyed aa gundu chidhuguthaadhi. Just remember u only asked me   - set aipoyinatte ga ani😉🤭🤭"><div class="flap"></div><div class="label">Annoyed bcoz of me</div></div>
+    <div class="envelope" data-message="When you’re stressed, breathe kanna. You’ve got me forever.close your eyes and breathe kanna. You’re not failing, you’re not behind you’re human.Its all abt time nanna . I completely have trust on u that u can do it , but just relax and take a breathe . It's not a timewaste ,it's just like sharpening the axe .If the world feels too heavy, set it down for a while. I’ll hold it with you until you’re ready again. I love you kanna."><div class="flap"></div><div class="label">Stressed</div></div>
+    <div class="envelope" data-message="When you’re bored, imagine the next crazy thing we’ll do together.nenu unna ga ee paatiki nannu kelukuthaa untaave 🫡. Poyi pakkakelli aduko pomma."><div class="flap"></div><div class="label">Bored</div></div>
+    <div class="envelope" data-message="ikkadiki endhuku occhav raa? Kopam unte kopadali adhi evvaraina sare, but remember adhi crt way lo undali. Neeku crt anipinchina points pettali . Voice raise chesina or cheyya cheskunna evaru vinaru so put ur points in a strong bold voice . Nvu manasulone dhaachukuni aagipothe weak person avvavu but I don't want u to carry that baggage. Nvu baggage em ledhu anukuntaav ,but deep down avi manaki theliyakundaane manalo undipothaayi so I don't want that . So antha kakkesei .be brave and bold 😘. All the best. "><div class="flap"></div><div class="label">angry</div></div>
+    <div class="envelope" data-message="When you want a hug & kiss, this letter is a tiny version of it.Lots of hugs and kisses to u chinnu🫂🫂😚😘😘♾️"><div class="flap"></div><div class="label">Hug & Kiss</div></div>
+    <div class="envelope" data-message="The future is uncertain, yes but it’s ours. As always I will be in it with you, I know it’s going to be worth every second.Its hard sometimes, but all I want is don't lose hope on us."><div class="flap"></div><div class="label">when you’re scared about the future</div></div>
+    <div class="envelope" data-message="See? You keep proving yourself right. I’m clapping for you even if no one else is watching, and I’ll never let your little wins go unnoticed."><div class="flap"></div><div class="label">when you achieve something small</div></div>
+    <div class="envelope" data-message="When you’re counting days, remember each day brings us closer."><div class="flap"></div><div class="label">Counting Days</div></div>
+    <div class="envelope" data-message=" The world may not see all the things that make you extraordinary, but I do. I see the boy who chases dreams, the man who carries so much love, and the heart that chose me."><div class="flap"></div><div class="label">when you’re feeling insecure</div></div>
+    <div class="envelope" data-message="Every time you lose yourself in a film, I imagine your name in the credits. You’ll get there, Veer. One day, someone will be watching your movie this same way.I trust you"><div class="flap"></div><div class="label">when you watch your favorite movie</div></div>
+    <div class="envelope" data-message="I know u will open this someday, nvu hanuman laaga nanna . Nee capacity neeku theliyatledhu. You just need a push ,hope that nenu eppudu ardhamcheskokunda undanani but if situations valla unna kuda just remember this , I know and saw u all these yrs and heard ur journey too so trust me u will succeed in whatever u wish for. You have that capabilities nanna. Ivi just tests ,to make u understand and mould urself to achieve big things. So em aalochinchaku ra just relax for 2 days and get back on track kanna . Idhi nvu ey age lo unna sare varthisthundhi."><div class="flap"></div><div class="label">whenever u feel stuck</div></div>
+    <div class="envelope" data-message="I know I’m not easy sometimes. But even when I push you away, what I really mean is “don’t leave.” Hold me tighter when I’m most difficult. That’s when I need you the most.This idiot can't really live without you"><div class="flap"></div><div class="label">I’m Moody</div></div>
+    <div class="envelope" data-message="Remember I’m your biggest fan.Bad days end, but my love for you doesn’t. Let this day go. Tomorrow is already waiting with new chances, and me still here, always yours."><div class="flap"></div><div class="label">Bad Day</div></div>
+    <div class="envelope" data-message="Nenu undiunte pakka edhoti vandi pettedhanni .But for present edhoti thinu ra plss. Edhoti cook Chesko or order Chesko. Oyeee🤨😠kopam raananthavarake chepthunna , so velli fast ga thinesei .Good boi kadhuu😚😚"><div class="flap"></div><div class="label">Hungry</div></div>
+    <div class="envelope" data-message="One day, your name will roll on the big screen as “Directed by S Ravi.” Until then, I’ll be the loudest cheerleader in your quiet moments, the one who reminds you that you were born for this.So don't ever doubt urself ,I can clearly see u as an future director.🧿😚😘"><div class="flap"></div><div class="label">when you doubt ur dreams</div></div>
+    <div class="envelope" data-message="I love you more than words can hold.If I wrote it a thousand times, it still wouldn’t be enough. My love for you doesn’t fit in words. It lives in the way I wait for your texts, the way I dream of our future, and the way you’re stitched into every beat of my heart."><div class="flap"></div><div class="label">To know how much I love you</div></div>
+    <div class="envelope" data-message="When you’re hungry for desserts, imagine me feeding you your favorite sweet(me😉🤪🤭😂)."><div class="flap"></div><div class="label">eat Desserts</div></div>
+    <div class="envelope" data-message="To make babies and watch horror movies with you. So I can have u hiding in my arms 😄😄😘😘🤪🤪"><div class="flap"></div><div class="label">when u want to know my fav plans with u</div></div>
+    <div class="envelope" data-message="I miss you too, more than you’ll ever know. Close your eyes, imagine my hand in yours, and promise me you’ll never forget that I am there for u always and forever ♾️🥹🫶🏻😚😘 "><div class="flap"></div><div class="label">Miss me</div></div>
+    <div class="envelope" data-message="Once upon a time, there was you. And then there was me. And the moment our paths crossed, the story wrote itself, two people who weren’t meant to just meet but meant to last forever. Set aipoyaaru anthe ika, and happy ever after."><div class="flap"></div><div class="label">want to hear a Story</div></div>
+    <div class="envelope" data-message="Endhuku ra open chesaav, nenu nee life lo lena raa ippudu 😭. Odhilesaana? Poyaana?hope that day doesnt come but
+Edhi jarigina just remember I still want u to be happy. I know it is difficult. Chepthunte naake eduposthundhi ,but plss  anni marchipoyi I want u to be happy 🥹. Wholehearted ga chepthunna raa , You are the best ,u are an achiever, You are born to do wonders and create a great positive impact ,so I want u to concentrate on ur passions and pls evarno okarni pelli Chesko  raa. Anthe nanna always be happy and spread smiles 😊. Bye ra take care."><div class="flap"></div><div class="label">If i left u</div></div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <p id="popup-message"></p>
+      <button class="close-btn" onclick="closePopup()">Close</button>
+    </div>
+  </div>
+
+  <!-- Debug box -->
+  <div id="debug">
+    <div><strong>Audio status:</strong> <span id="dbg-status">idle</span></div>
+    <div><strong>ReadyState:</strong> <span id="dbg-ready">-</span></div>
+    <div style="margin-top:8px">
+      <button id="show-controls">Show Controls</button>
+      <button id="reload-audio">Reload Audio</button>
+    </div>
+  </div>
+
+<script>
+  /* envelopes same as before */
+  const envelopes = document.querySelectorAll('.envelope');
+  const popup = document.getElementById('popup');
+  const popupMessage = document.getElementById('popup-message');
+
+  envelopes.forEach(env => {
+    env.addEventListener('click', () => {
+      env.classList.add('open');
+      setTimeout(()=> {
+        popupMessage.textContent = env.dataset.message;
+        popup.classList.add('show');
+      }, 600);
+    });
+  });
+
+  function closePopup() {
+    popup.classList.remove('show');
+    document.querySelectorAll('.envelope.open').forEach(e => e.classList.remove('open'));
+  }
+
+  // floating hearts
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '❤';
+    heart.style.left = Math.random()*window.innerWidth + 'px';
+    heart.style.fontSize = (Math.random()*20 + 15) + 'px';
+    document.body.appendChild(heart);
+    setTimeout(()=> heart.remove(), 6000);
+  }
+  setInterval(createHeart, 800);
+
+  /* AUDIO HANDLING (robust) */
+  const music = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+  const dbgStatus = document.getElementById('dbg-status');
+  const dbgReady = document.getElementById('dbg-ready');
+  const showControlsBtn = document.getElementById('show-controls');
+  const reloadBtn = document.getElementById('reload-audio');
+  let playing = false;
+
+  function updateDebug() {
+    dbgReady.textContent = music.readyState;
+    dbgStatus.textContent = playing ? 'playing' : 'paused/idle';
+  }
+
+  // Try to play once when user first touches/clicks anywhere (improves mobile)
+  function onFirstGesture() {
+    music.play().then(()=> {
+      playing = true;
+      musicBtn.textContent = '🔊';
+      updateDebug();
+    }).catch(err => {
+      dbgStatus.textContent = 'gesture play failed';
+      console.log('gesture play error', err);
+    });
+    document.removeEventListener('pointerdown', onFirstGesture);
+  }
+  document.addEventListener('pointerdown', onFirstGesture, { once: true });
+
+  // music toggle button
+  musicBtn.addEventListener('click', ()=> {
+    if (!playing) {
+      music.play().then(()=>{
+        playing = true;
+        musicBtn.textContent = '🔊';
+        updateDebug();
+      }).catch(err=>{
+        dbgStatus.textContent = 'play failed';
+        console.error('play error', err);
+        alert('Audio could not start. Tap anywhere on the page first or click "Show Controls" to test the file.');
+      });
+    } else {
+      music.pause();
+      playing = false;
+      musicBtn.textContent = '🔈';
+      updateDebug();
+    }
+  });
+
+  // debug helpers
+  showControlsBtn.addEventListener('click', ()=> {
+    music.controls = true;
+    music.style.display = 'block';
+    showControlsBtn.style.display = 'none';
+  });
+  reloadBtn.addEventListener('click', ()=> {
+    music.load();
+    dbgStatus.textContent = 'reloaded';
+    updateDebug();
+  });
+
+  music.addEventListener('canplay', ()=> { dbgReady.textContent = music.readyState; });
+  music.addEventListener('playing', ()=> { playing = true; updateDebug(); });
+  music.addEventListener('pause', ()=> { playing = false; updateDebug(); });
+  music.addEventListener('error', ()=> {
+    const err = music.error;
+    dbgStatus.textContent = 'error code ' + (err ? err.code : 'unknown');
+    console.error('Audio error:', err);
+    updateDebug();
+  });
+
+  updateDebug();
+</script>
+</body>
+</html>
